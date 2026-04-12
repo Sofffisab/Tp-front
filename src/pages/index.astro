@@ -1,11 +1,197 @@
+--- 
+import Layout from '../layouts/Layout.astro'
+import Header from '../components/Header.astro'
+import Filtros from '../components/Filtros.astro'
+import PanelDeResultados from '../components/PanelDeResultados.astro'
+import Aquario from '../components/Aquario.astro'
 ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
----
-
-<Layout>
-	<Welcome />
+<Layout title="Aquario de Contrasenias">
+  <Header />
+  <Filtros />
+  <main>
+    <div class="grid-principal">
+      <PanelDeResultados />
+      <Aquario />
+    </div>
+  </main>
 </Layout>
+
+<style>
+  main {
+    flex: 1;
+    padding: 0 1.5rem;
+    background-color: var(--background);
+  }
+
+  .grid-principal {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 1.25rem;
+    min-height: 360px;
+  }
+
+  @media (max-width: 640px) {
+    .grid-principal {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  const BUBBLE_COLORS = [
+    "#3b82f6","#0ea5e9","#6366f1","#06b6d4","#8b5cf6",
+    "#2563eb","#7c3aed","#0284c7","#4f46e5","#0891b2",
+  ]
+
+  const TOTAL = 12
+
+  function detectarTipo(pw: string): string {
+    if (/^\d+$/.test(pw)) return "numerica"
+    if (/^[a-zA-Z]+$/.test(pw)) return "letras"
+    return "mixta"
+  }
+
+  function buildPasswordParam(tipo: string, cantidad: string): string {
+    const charPart = cantidad !== "" && !isNaN(Number(cantidad)) && Number(cantidad) > 0
+      ? `${cantidad}-${cantidad}` : "6-14"
+    switch (tipo) {
+      case "numerica": return `number,${charPart}`
+      case "letras":   return `alpha,${charPart}`
+      default:         return `upper,lower,number,special,${charPart}`
+    }
+  }
+
+  let passwords: { value: string; tipo: string }[] = []
+  let tipoFiltro  = "todas"
+  let ordenLetra  = "az"
+  let cantidadChars = ""
+
+  const Aquario       = document.getElementById('Aquario')!
+  const loadingMsg    = document.getElementById('Aquario-loading')!
+  const placeholder   = document.getElementById('panel-placeholder')!
+  const panelContent  = document.getElementById('panel-content')!
+  const panelPassword = document.getElementById('panel-password')!
+  const btnCopiar     = document.getElementById('btn-copiar')!
+
+  async function fetchPasswords() {
+    loadingMsg.style.display = 'flex'
+    clearBubbles()
+    try {
+      const res  = await fetch(
+        `https://randomuser.me/api/?results=${TOTAL}&password=${buildPasswordParam(tipoFiltro, cantidadChars)}`
+      )
+      const data = await res.json()
+      passwords  = data.results.map((u: any) => ({
+        value: u.login.password,
+        tipo:  detectarTipo(u.login.password),
+      }))
+      renderBubbles()
+    } catch {
+      loadingMsg.textContent = 'No se pudo conectar con la API'
+    } finally {
+      loadingMsg.style.display = 'none'
+    }
+  }
+
+  function clearBubbles() {
+    Aquario.querySelectorAll('.burbuja').forEach(b => b.remove())
+  }
+
+  function renderBubbles() {
+    clearBubbles()
+    const sorted = [...passwords].sort((a, b) =>
+      ordenLetra === "az" ? a.value.localeCompare(b.value) : b.value.localeCompare(a.value)
+    )
+    sorted.forEach((pw, i) => {
+      const size  = 48 + pw.value.length * 3.5
+      const color = BUBBLE_COLORS[i % BUBBLE_COLORS.length]
+      const el    = document.createElement('div')
+      el.className = 'burbuja'
+      el.setAttribute('role', 'button')
+      el.setAttribute('tabindex', '0')
+      el.setAttribute('aria-label', `Contraseña: ${pw.value}`)
+      el.style.width  = `${size}px`
+      el.style.height = `${size}px`
+      el.style.backgroundColor = color
+      el.style.left = `${30 + ((i * 97) % 520)}px`
+      el.style.top  = `${20 + ((i * 61) % 220)}px`
+
+      const dir = {
+        dx: (Math.random() - 0.5) * 2,
+        dy: (Math.random() - 0.5) * 2,
+      }
+      let x = parseFloat(el.style.left)
+      let y = parseFloat(el.style.top)
+
+      function animate() {
+        const tankW = Aquario.offsetWidth
+        const tankH = Aquario.offsetHeight
+        x += dir.dx
+        y += dir.dy
+        if (x <= 0)           { x = 0;           dir.dx =  Math.abs(dir.dx) }
+        if (x >= tankW - size) { x = tankW - size; dir.dx = -Math.abs(dir.dx) }
+        if (y <= 0)           { y = 0;           dir.dy =  Math.abs(dir.dy) }
+        if (y >= tankH - size) { y = tankH - size; dir.dy = -Math.abs(dir.dy) }
+        el.style.left = `${x}px`
+        el.style.top  = `${y}px`
+        requestAnimationFrame(animate)
+      }
+      requestAnimationFrame(animate)
+
+      el.addEventListener('click', () => mostrarEnPanel(pw.value))
+      el.addEventListener('keydown', (e) => { if (e.key === 'Enter') mostrarEnPanel(pw.value) })
+
+      Aquario.appendChild(el)
+    })
+  }
+
+  let panelTimer: ReturnType<typeof setTimeout> | null = null
+
+	function mostrarEnPanel(pw: string) {
+		panelPassword.textContent = pw
+		placeholder.style.display = 'none'
+		panelContent.classList.remove('oculto')
+
+		panelContent.classList.remove('animate__animated', 'animate__fadeInUp')
+		void panelContent.offsetWidth // reflow para reiniciar
+		panelContent.classList.add('animate__animated', 'animate__fadeInUp')
+
+		btnCopiar.textContent = 'Copiar'
+		if (panelTimer) clearTimeout(panelTimer)
+		panelTimer = setTimeout(() => {
+			panelContent.classList.add('oculto')
+			placeholder.style.display = 'block'
+		}, 3500)
+	}
+
+  btnCopiar.addEventListener('click', () => {
+    const pw = panelPassword.textContent
+    if (pw) {
+      navigator.clipboard.writeText(pw)
+      btnCopiar.textContent = 'Copiada'
+      setTimeout(() => { btnCopiar.textContent = 'Copiar' }, 1500)
+    }
+  })
+
+  document.getElementById('filtro-tipo')!.addEventListener('change', (e) => {
+    tipoFiltro = (e.target as HTMLSelectElement).value
+    fetchPasswords()
+  })
+
+  document.getElementById('filtro-orden')!.addEventListener('change', (e) => {
+    ordenLetra = (e.target as HTMLSelectElement).value
+    renderBubbles()
+  })
+
+  let charsTimer: ReturnType<typeof setTimeout>
+  document.getElementById('filtro-chars')!.addEventListener('input', (e) => {
+    clearTimeout(charsTimer)
+    charsTimer = setTimeout(() => {
+      cantidadChars = (e.target as HTMLInputElement).value
+      fetchPasswords()
+    }, 500)
+  })
+
+  fetchPasswords()
+</script>
