@@ -1,23 +1,76 @@
-<!doctype html>
-<html lang="en">
-	<head>
-		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro Basics</title>
-	</head>
-	<body>
-		<slot />
-	</body>
+---
+interface Props { title?: string }
+const { title = "Aquario de Contrasenias" } = Astro.props
+---
+
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+  </head>
+  <body>
+    <slot />
+  </body>
 </html>
 
-<style>
-	html,
-	body {
-		margin: 0;
-		width: 100%;
-		height: 100%;
-	}
+<style is:global>
+  :root {
+    --background: #f0f4ff;
+    --foreground: #0d1b3e;
+    --primary: #1a3bb5;
+    --primary-foreground: #ffffff;
+    --accent: #6c3fc5;
+    --muted-foreground: #4a5a8a;
+    --border: #c0cce8;
+    --header-bg: #1a3bb5;
+    --header-fg: #ffffff;
+    --panel-bg: #1a3bb5;
+    --panel-fg: #ffffff;
+    --tank-bg: #e8f4ff;
+    --tank-border: #1a3bb5;
+  }
+
+  html.dark {
+    --background: #070d1f;
+    --foreground: #e2eaff;
+    --primary: #4a72f0;
+    --accent: #9d6ef0;
+    --muted-foreground: #8899cc;
+    --border: #1e3070;
+    --header-bg: #0d1b3e;
+    --header-fg: #e2eaff;
+    --panel-bg: #0d1b3e;
+    --panel-fg: #8899cc;
+    --tank-bg: #070d1f;
+    --tank-border: #4a72f0;
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--background);
+    color: var(--foreground);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  
+  input[type="number"] { -moz-appearance: textfield; }
 </style>

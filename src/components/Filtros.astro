@@ -1,0 +1,89 @@
+<section id="filtros" aria-label="Filtros de contraseñas">
+  <div class="filtros-inner">
+
+    <div class="select-wrap">
+      <select id="filtro-tipo" aria-label="Filtrar por tipo">
+        <option value="todas">Todas</option>
+        <option value="numerica">Solo numericas</option>
+        <option value="letras">Solo letras</option>
+        <option value="mixta">Mixtas</option>
+      </select>
+      <span class="arrow">▼</span>
+    </div>
+
+    <div class="select-wrap">
+      <select id="filtro-orden" aria-label="Ordenar">
+        <option value="az">A a Z</option>
+        <option value="za">Z a A</option>
+      </select>
+      <span class="arrow">▼</span>
+    </div>
+
+    <input
+      type="number"
+      id="filtro-chars"
+      placeholder="buscar por cantidad de caracteres"
+      min="0"
+      aria-label="Cantidad de caracteres"
+    />
+
+  </div>
+</section>
+
+<style>
+  section {
+    background-color: var(--background);
+    padding: 1.25rem 1.5rem;
+  }
+
+  .filtros-inner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .select-wrap {
+    position: relative;
+  }
+
+  select {
+    appearance: none;
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+    border: none;
+    padding: 0.625rem 2.5rem 0.625rem 1.25rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    min-width: 160px;
+    font-family: inherit;
+  }
+
+  select:focus { outline: 2px solid var(--accent); }
+
+  .arrow {
+    pointer-events: none;
+    position: absolute;
+    right: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.7rem;
+    color: var(--primary-foreground);
+  }
+
+  input {
+    background-color: var(--background);
+    color: var(--foreground);
+    border: 2px solid var(--primary);
+    padding: 0.625rem 1.25rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    min-width: 240px;
+    font-family: inherit;
+  }
+
+  input::placeholder { color: var(--muted-foreground); }
+  input:focus { outline: 2px solid var(--accent); }
+</style>

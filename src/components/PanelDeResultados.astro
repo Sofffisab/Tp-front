@@ -1,0 +1,71 @@
+<aside id="panel-de-resultados" aria-label="Panel de resultado" aria-live="polite">
+  <p id="panel-placeholder">aca podes ver tu contraseña</p>
+  <div id="panel-content" class="oculto">
+    <p class="label">Contraseña seleccionada</p>
+    <p id="panel-password"></p>
+    <button id="btn-copiar">Copiar</button>
+  </div>
+</aside>
+
+<style>
+  aside {
+    background-color: var(--panel-bg);
+    color: var(--panel-fg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1.25rem;
+    min-height: 220px;
+  }
+
+  #panel-placeholder {
+    font-size: 0.875rem;
+    text-align: center;
+    opacity: 0.7;
+    padding: 0 0.5rem;
+    line-height: 1.5;
+  }
+
+  .oculto { display: none; }
+
+  #panel-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+  }
+
+  .label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    opacity: 0.7;
+  }
+
+  #panel-password {
+    font-size: 1.1rem;
+    font-weight: 700;
+    text-align: center;
+    word-break: break-all;
+    padding: 0.5rem;
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+    width: 100%;
+  }
+
+  #btn-copiar {
+    font-size: 0.75rem;
+    padding: 0.375rem 0.75rem;
+    background-color: var(--accent);
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    font-weight: 500;
+    transition: opacity 0.2s;
+    font-family: inherit;
+  }
+
+  #btn-copiar:hover { opacity: 0.8; }
+</style>
